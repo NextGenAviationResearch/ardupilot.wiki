@@ -5,7 +5,87 @@ Pixhawk1 向けに ArduRover をビルド・書き込みし、外付け BMM350 (
 BMM350 をボードに依存せずに使う方法は [BMM350 コンパスを ArduPilot で使う (汎用)](BMM350) を参照。
 
 - 対象: Ubuntu 24.04 / ArduPilot master / ボード `Pixhawk1`
+- 使用したセンサー: DFRobot **SEN0619** (Gravity: BMM350 Triple-Axis Magnetometer)
 - BMM350 の I2C アドレス: 0x14〜0x17 (今回の個体は 0x14 = 10進で 20)
+
+## 0. ハードウェアと配線
+
+### 使用したもの
+
+| 部品 | 内容 |
+|---|---|
+| フライトコントローラー | 3DR Pixhawk1 (ArduPilot のボード名は `Pixhawk1`) |
+| 磁気センサー | DFRobot SEN0619 (BMM350 搭載、I2C 接続、電源 3.3V〜5V) |
+| ケーブル | Pixhawk1 の I2C ポート (Hirose DF13 4 ピン) ⇔ SEN0619 の Gravity コネクタ |
+
+### ピン配置
+
+**Pixhawk1 の I2C ポート** ([PX4 公式ドキュメント](https://docs.px4.io/v1.16/en/flight_controller/pixhawk) より)
+
+| ピン | 信号 | 電圧 |
+|---|---|---|
+| 1 (赤) | VCC | 5V |
+| 2 | SCL | 3.3V (Pixhawk 側でプルアップ済み) |
+| 3 | SDA | 3.3V (Pixhawk 側でプルアップ済み) |
+| 4 | GND | GND |
+
+**DFRobot SEN0619** ([DFRobot Wiki](https://wiki.dfrobot.com/SKU_SEN0619_Gravity_BMM350_Triple_Axis_Magnetometer) より)
+
+| ピン | 機能 |
+|---|---|
+| VCC | 電源 DC 3.3V〜5V |
+| GND | GND |
+| SCL | I2C クロック |
+| SDA | I2C データ |
+| INT | 割り込み出力 (ArduPilot では使わない) |
+
+### 配線図
+
+```mermaid
+flowchart LR
+    subgraph PX["Pixhawk1 I2C ポート (DF13 4P)"]
+        P1["1: VCC 5V"]
+        P2["2: SCL"]
+        P3["3: SDA"]
+        P4["4: GND"]
+    end
+    subgraph DF["DFRobot SEN0619 (BMM350)"]
+        D1["VCC"]
+        D2["SCL"]
+        D3["SDA"]
+        D4["GND"]
+        D5["INT"]
+    end
+    P1 --- D1
+    P2 --- D2
+    P3 --- D3
+    P4 --- D4
+    D5 -.- NC["未接続"]
+```
+
+図が表示されない環境向け:
+
+```
+  Pixhawk1  I2C ポート              DFRobot SEN0619 (BMM350)
+  (DF13 4ピン)                      
+ ┌──────────────┐                  ┌──────────────┐
+ │ 1  VCC (5V)  ├──────────────────┤ VCC          │
+ │ 2  SCL       ├──────────────────┤ SCL          │
+ │ 3  SDA       ├──────────────────┤ SDA          │
+ │ 4  GND       ├──────────────────┤ GND          │
+ └──────────────┘                  │ INT          ├── 未接続
+                                   └──────────────┘
+```
+
+### 配線の注意
+
+- **GPS ポートではなく、I2C ポートにつなぐ。** Pixhawk1 の GPS ポート (6 ピン) は UART と CAN2 だけで、I2C は通っていない。
+- コネクタの形が合わないので、変換ケーブルを作る。Gravity ケーブルの色は信号と対応していない場合があるので、**SEN0619 基板のシルク印刷 (VCC/GND/SCL/SDA) を見て**つなぐ。
+- Pixhawk1 の互換品 (クローン) には、DF13 ではなく Molex PicoBlade コネクタが付いているものがある。ピンの形が違うので、手元の機体のコネクタを確認する。
+- SEN0619 は 3.3V〜5V で動くので、Pixhawk の I2C ポートの 5V から直接給電してよい。
+- 電源は Pixhawk と同時に入れる。ArduPilot は起動時に一度だけコンパスを探す。
+- 今回の構成では、アドレス **0x14 (20)** で検出された。DFRobot のサンプルコードも 0x14 を使っている。
+- センサーはモーター、ESC、電源線からできるだけ離して取り付ける。向きは 5 章のキャリブレーションで自動的に決められる。
 
 ## 1. ビルド環境の構築
 
