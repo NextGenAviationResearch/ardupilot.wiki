@@ -2,6 +2,8 @@
 
 Pixhawk1 向けに ArduRover をビルド・書き込みし、外付け BMM350 (Bosch) コンパスを認識させるまでの手順と、つまずいた点のメモ。
 
+BMM350 をボードに依存せずに使う方法は [BMM350 コンパスを ArduPilot で使う (汎用)](BMM350) を参照。
+
 - 対象: Ubuntu 24.04 / ArduPilot master / ボード `Pixhawk1`
 - BMM350 の I2C アドレス: 0x14〜0x17 (今回の個体は 0x14 = 10進で 20)
 
