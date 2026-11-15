@@ -9,4 +9,5 @@ Welcome to the ardupilot wiki!
 - [PNI RM3100 コンパスを ArduPilot で使う](RM3100)
 - [E220-900T22S(JP) を ArduPilot のテレメトリーとして使う](E220-900T22S-JP-Telemetry)
 - [E220-900T22S(JP)R2 の帯域に収めるテレメトリー設計](E220-Telemetry-Bandwidth-Design)
+- [E220-900T22S(JP) を Pixhawk1 + Rover で実際につないだ記録](E220-Rover-Field-Notes)
 - [国内で使えるテレメトリー無線の比較 (E220 の代替案)](Japan-Telemetry-Alternatives)
